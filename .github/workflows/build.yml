@@ -1,0 +1,81 @@
+name: build
+
+# 打 tag（v0.4.0 这种）就会自动出四份产物；也可以手动点 Run workflow
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build-${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: ScreenMosquito-windows-x64
+            icon: --icon app.ico
+          - os: macos-latest
+            artifact: ScreenMosquito-macos-arm64
+            icon: ""
+          - os: macos-13
+            artifact: ScreenMosquito-macos-x64
+            icon: ""
+          - os: ubuntu-latest
+            artifact: ScreenMosquito-linux-x64
+            icon: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: 自检
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/selfcheck.py
+
+      - name: 打包
+        shell: bash
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed \
+            --name ScreenMosquito ${{ matrix.icon }} main.py
+
+      - name: 生成校验值
+        shell: bash
+        run: |
+          cd dist
+          if [ -f ScreenMosquito.exe ]; then
+            sha256sum ScreenMosquito.exe > SHA256.txt
+          else
+            for f in *; do
+              [ -f "$f" ] && [ "$f" != "SHA256.txt" ] && sha256sum "$f" > SHA256.txt
+            done
+          fi
+          cat SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
+
+      - name: 附到 Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: false
+          body_path: RELEASE_NOTES.md
