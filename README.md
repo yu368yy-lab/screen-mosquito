@@ -1,10 +1,16 @@
-# 🦟 Screen Mosquito
+# 🦟 屏幕上有只蚊子 · Screen Mosquito
 
 **你的屏幕上，有一只蚊子。也是一键摸鱼开关。**
+
+[![release](https://img.shields.io/github/v/release/binge/screen-mosquito?label=%E4%B8%8B%E8%BD%BD&color=E2603F)](../../releases/latest)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-3c4048)](#支持哪些电脑)
+[![license](https://img.shields.io/badge/license-MIT-3c4048)](LICENSE)
 
 它从屏幕边缘飞进来，绕着你的窗口打转，时不时停下来歇一会儿。鼠标一靠近它就加速逃开。拍中它会掉在屏幕上变成一具尸体，歪着、腿蜷着，一直在那儿。拍不中它会受惊窜走。
 
 纯 Python 绘制，没有任何图片素材，蚊子、振翅、尸体、嗡嗡声全部是代码实时算出来的。Windows / macOS / Linux 都能跑。
+
+开局会把桌面整个清干净，Esc 一键还原——所以它同时是一键摸鱼开关。不联网、不上传、不写注册表，成绩和壁纸全在本地。
 
 ![preview](docs/preview.png)
 
@@ -175,6 +181,32 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed \
 - 壁纸层盖不到任务栏，也盖不住 Windows 右下角的「激活 Windows」水印
 - 壁纸是盖上的一层，所以截图工具抓全屏时会拍到它，但游戏不在桌面右键里改任何东西
 - Esc 是全局的：只要开着一局，任何地方按 Esc 都会结束本局（这也正是摸鱼想要的效果）
+
+## 常见问题
+
+**双击后 Windows 弹「已保护你的电脑」怎么办？**
+exe 没有代码签名证书（一张要几百到几千块一年），SmartScreen 对没下载量的新程序默认拦。点「更多信息」→「仍要运行」。
+
+**会被杀毒软件报毒吗？**
+单文件打包的 exe 容易进启发式黑名单（PyInstaller 的老问题）。源码全在仓库里，`pip install -r requirements.txt && python main.py` 直接跑，不用信任二进制。
+
+**第一次启动黑屏几秒？**
+单文件 exe 要先把自己解压到临时目录，3 秒左右正常。
+
+**怎么彻底删掉？**
+删掉 exe，再删 `%LOCALAPPDATA%\ScreenMosquito\`（macOS `~/Library/Application Support/ScreenMosquito/`，Linux `~/.config/ScreenMosquito/`），成绩、偏好、壁纸都在那儿，没有别的地方。
+
+**为什么排行榜不能联网比？**
+联网榜要一台服务器，也就意味着要账号、要上传数据。这个项目的取舍是：全程离线，成绩只属于这台电脑。
+
+**它会不会偷偷截屏 / 上传？**
+代码里没有任何联网调用。清桌面靠枚举窗口最小化，Esc 靠全局键盘钩子，两者都不碰你的数据。
+
+## 为什么做这个
+
+视频会议里被蚊子绕着头飞，拍又拍不到，只能看着它在屏幕上晃。既然现实里打不着，就做一只在桌面上能打的。
+
+顺便解决一个更实际的问题：上班想歇两分钟，桌面上摊着八个窗口不好看。按一下开始，窗口全收起来，只剩一张干净桌面和一只蚊子——有人过来就 Esc。
 
 ## License
 
