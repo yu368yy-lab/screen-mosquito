@@ -2,7 +2,7 @@
 
 **你的屏幕上，有一只蚊子。也是一键摸鱼开关。**
 
-[![release](https://img.shields.io/github/v/release/binge/screen-mosquito?label=%E4%B8%8B%E8%BD%BD&color=E2603F)](../../releases/latest)
+[![release](https://img.shields.io/github/v/release/yu368yy-lab/screen-mosquito?label=%E4%B8%8B%E8%BD%BD&color=E2603F)](../../releases/latest)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-3c4048)](#支持哪些电脑)
 [![license](https://img.shields.io/badge/license-MIT-3c4048)](LICENSE)
 
