@@ -70,9 +70,16 @@
 
 ## 下载
 
-Windows 10 / 11 免安装版：到 [Releases](../../releases/latest) 下载 `ScreenMosquito.exe`，双击即用，57 MB，不需要装 Python。
+Windows 10 / 11 免安装版：到 [Releases](../../releases/latest) 下载 `ScreenMosquito.exe`，双击即用，55 MB，不需要装 Python。
 
 第一次启动会先解压运行时，黑屏卡 3 秒左右是正常的。之后一切操作都在右下角托盘图标里。
+
+macOS（Apple Silicon）：下载 `ScreenMosquito-macos-arm64`，在终端里 `chmod +x` 之后运行。这是没签名的单文件程序，第一次打开会被系统拦一次，到「系统设置 → 隐私与安全性 → 仍要打开」放行即可。想双击就能开，可以在本机自己打一次 `.app`：
+
+```bash
+pip3 install -r requirements.txt pyinstaller
+python3 -m PyInstaller --noconfirm --clean --onefile --windowed --name ScreenMosquito main.py
+```
 
 ## 支持哪些电脑
 
