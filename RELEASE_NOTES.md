@@ -1,3 +1,20 @@
+## v0.5.2 —— 在真 Mac 上把点击和 Esc 修好了
+
+第一次在 macOS 实机跑，发现三个输入全部失效：点蚊子不死、点计分条右上角的 ✕ 不结算、按 Esc 也退不出来。查下来不是某个功能坏了，而是那层"铺满屏幕、鼠标透明"的键盘兜底层在 macOS 上并没有真的让点击穿过——它留在鼠标命中链最上层，把蚊子和计分条的点击全吃了，自己又抢不到键盘焦点，于是键盘也废了。
+
+### 修复
+
+- 兜底层补上 `WindowTransparentForInput` 标志：光设 `WA_TransparentForMouseEvents` 在 macOS 上不生效，必须让系统层面认定这个窗口不接受输入
+- Esc 改由应用级的全局事件过滤器统一接（`qapp.installEventFilter`），不再指望监听窗拿到焦点
+- 蚊子和计分条窗口补 `WA_MacAlwaysShowToolWindow`：macOS 的 NSPanel 默认"应用一失焦就把面板移出屏幕"，之前点一下桌面空白，蚊子和计分条会整块消失
+- 开局后主动把对局窗提到前台，避免 Tool 窗停在后台层级看不见
+
+### 说明
+
+Windows 的行为一处没动：键盘钩子（`WH_KEYBOARD_LL`）本来就全局有效，所以事件过滤器只在 macOS / Linux 上挂；计分条在 Windows 上仍然保留 `WA_ShowWithoutActivating`，不会去抢前台焦点。`WA_MacAlwaysShowToolWindow` 在 Windows 上是个空操作。
+
+macOS 版没有代码签名和公证，第一次打开要右键 → 打开，或者到「系统设置 → 隐私与安全性」里点"仍要打开"。
+
 ## v0.5.1 —— 计分条上直接结算，无限模式显示已经打多久
 
 开局后右上角那条悬浮计分，现在自己就是控制台。

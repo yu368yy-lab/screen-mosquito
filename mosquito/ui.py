@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, QStandardPaths, Qt, Signal
@@ -94,6 +95,9 @@ class Card(QWidget):
 
     def __init__(self, w: int, h: int):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        # macOS 上 NSPanel 默认"应用一失焦就把面板移出屏幕"（hidesOnDeactivate=YES），
+        # 表现为点一下桌面空白蚊子和计分条全消失。这个属性让 tool 窗失焦也保持显示。
+        self.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setFixedSize(w, h)
         self.setStyleSheet(BTN_QSS)
@@ -192,7 +196,10 @@ class Hud(Card):
 
     def __init__(self):
         super().__init__(300, 78)
-        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        # macOS 上去掉了这个属性（NSPanel 在 WA_ShowWithoutActivating 下前置不出来），
+        # Windows 保留：计分条不该把自己提成前台窗口，否则会抢走别的程序的焦点。
+        if sys.platform != "darwin":
+            self.setAttribute(Qt.WA_ShowWithoutActivating)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, 12, 50, 12)  # 右边留出 ✕ 的位置
         lay.setSpacing(2)

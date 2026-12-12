@@ -49,6 +49,7 @@ class Mosquito(QWidget):
             | Qt.NoDropShadowWindowHint,
         )
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_NoSystemBackground)
         self.setFixedSize(C.WINDOW_SIZE, C.WINDOW_SIZE)

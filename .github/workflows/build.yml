@@ -78,4 +78,4 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: false
-          body_path: RELEASE_NOTES.md
+          # 不传 body / body_path：正文是发版时手写的，这里只往上面挂产物

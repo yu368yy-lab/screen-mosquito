@@ -11,7 +11,8 @@ import ctypes
 import sys
 
 from PySide6.QtCore import QObject, Qt, QThread, Signal
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QWidget
 
 IS_WIN = sys.platform.startswith("win")
 
@@ -111,19 +112,36 @@ if IS_WIN:
 
 
 class _Catcher(QWidget):
-    """mac / linux 用：铺满屏幕的透明层，只收键盘。"""
+    """mac / linux 用：铺满屏幕的透明层，只作键盘兜底。
+
+    注意：必须带上 ``Qt.WindowTransparentForInput`` 标志，光设
+    ``WA_TransparentForMouseEvents`` 在 macOS 上不会生效——全屏透明窗仍会留在
+    鼠标命中链最上层，把蚊子和 HUD 的点击全吞掉。带上该标志后系统才会把这层
+    真正忽略鼠标，并且它也不会成为 key window 去抢焦点。
+    """
 
     def __init__(self, on_esc):
         super().__init__(
-            None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
+            None,
+            Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.Tool
+            | Qt.WindowTransparentForInput,
         )
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WA_NoSystemBackground)
+        self.setFocusPolicy(Qt.NoFocus)
         self._on_esc = on_esc
 
     def keyPressEvent(self, e):  # noqa: N802
         if e.key() == Qt.Key_Escape:
             self._on_esc()
+        e.accept()
+
+    def mousePressEvent(self, e):  # noqa: N802
         e.accept()
 
 
@@ -152,14 +170,13 @@ class EscWatcher(QObject):
             return self.active
 
         self._catcher = _Catcher(self.escaped.emit)
-        self._catcher.showFullScreen()
+        screen = QGuiApplication.primaryScreen()
+        if screen is not None:
+            self._catcher.setGeometry(screen.availableGeometry())
+        self._catcher.show()
         self._catcher.raise_()
-        self._catcher.activateWindow()
-        self._catcher.setFocus()
-        try:
-            QApplication.setActiveWindow(self._catcher)
-        except Exception:
-            pass
+        # 不 activateWindow / setFocus：这层只做键盘兜底，键盘主力由 App 上的
+        # 全局事件过滤器负责；抢焦点反而会把 key window 从游戏窗上拿走。
         self.active = True
         return True
 

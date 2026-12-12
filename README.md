@@ -79,7 +79,7 @@ Windows 10 / 11 免安装版：到 [Releases](../../releases/latest) 下载 `Scr
 | 系统 | 状态 | 说明 |
 | --- | --- | --- |
 | **Windows 10 / 11 (x64)** | 已实测 | 托盘、置顶、点击穿透、清空桌面、Esc 全部验证过 |
-| **macOS 13+（Apple Silicon / Intel）** | 代码已适配，未实机验证 | 清空桌面走 AppleScript 的 Hide Others，第一次会请求「自动化」授权；没授权就只是不清桌面，游戏照常 |
+| **macOS 13+（Apple Silicon / Intel）** | 已实测（v0.5.2 起） | 拍蚊子、计分条 ✕、Esc 都验证过；清空桌面走 AppleScript 的 Hide Others，第一次会请求「自动化」授权，没授权就只是不清桌面，游戏照常 |
 | **Linux（X11）** | 代码已适配，未实机验证 | 清空桌面需要装 `wmctrl`；Wayland 下桌面管理受限，可能只能玩不能清桌面 |
 
 打包产物是各平台自己的：Windows 是 `.exe`，macOS 是 `.app` / 可执行文件，Linux 是 ELF 可执行文件。**PyInstaller 不能跨平台编译**，所以在哪个系统上跑就要在哪里打一次包。仓库里的 `.github/workflows/build.yml` 已经配好，打一个 tag 就自动出四份产物（Win x64、mac arm64、mac x64、Linux x64）。

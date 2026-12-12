@@ -5,7 +5,15 @@ from __future__ import annotations
 import os
 import sys
 
-from PySide6.QtCore import QElapsedTimer, QPointF, QRect, QTimer
+from PySide6.QtCore import (
+    QElapsedTimer,
+    QEvent,
+    QObject,
+    QPointF,
+    QRect,
+    Qt,
+    QTimer,
+)
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -62,8 +70,9 @@ def _tray_icon() -> QIcon:
     return QIcon(pm)
 
 
-class App:
+class App(QObject):
     def __init__(self, qapp: QApplication):
+        super().__init__()
         self.qapp = qapp
         self.area = _virtual_area()
         self.sound = Sound()
@@ -85,6 +94,11 @@ class App:
         self._wall_on = False  # 开局是不是铺了自己的壁纸
         self.esc = EscWatcher()
         self.esc.escaped.connect(self.on_escape)
+        # 应用级兜底：不管当前是哪个窗口在前台，Esc 事件进到消息循环就拦下来。
+        # macOS 上监听窗拿不到焦点，单靠它的 keyPressEvent 不可靠，这里统一收。
+        # Windows 走底层键盘钩子，本来就全局有效，不重复挂，免得一次 Esc 触发两遍。
+        if sys.platform != "win32":
+            self.qapp.installEventFilter(self)
 
         self.start_panel = None
         self.result_panel = None
@@ -132,6 +146,7 @@ class App:
         )
         self.start_panel.center()
         self.start_panel.show()
+        self.start_panel.raise_()
 
     def show_result(self, session: Session, rank: int | None, best: int) -> None:
         self._clear_panels()
@@ -210,6 +225,12 @@ class App:
         if not on:
             self._restore_desktop()
 
+    def eventFilter(self, obj, event):  # noqa: N802
+        if event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape:
+            self.on_escape()
+            return True
+        return False
+
     def on_escape(self) -> None:
         """按 Esc：本局作废，桌面原样还回来。"""
         if self.session is not None:
@@ -254,8 +275,20 @@ class App:
         self.hud.update_hud(self.session)
         self.hud.place()
         self.hud.show()
+        # 注意：不要对 Hud 调 activateWindow()。它是 WA_ShowWithoutActivating 的
+        # Tool 置顶窗，一旦被提成 key window，macOS 在点击窗外时会合成一次"取消(Esc)"，
+        # 导致点一下桌面空白就误作废本局。Esc 键盘兜底由全局事件过滤器 + catcher 负责。
         for _ in range(self.count):
             self._spawn()
+        # 面板隐藏后，对局窗要主动前置到前台，否则 Tool 窗会停在后台层级看不到。
+        # 只在 macOS 上这么做：Windows 的置顶层本来就压在最上面，主动 activate
+        # 反而会把焦点从别的窗口抢过来（摸鱼的时候最忌讳这个）。
+        self.hud.raise_()
+        for b in self.bugs:
+            b.raise_()
+        if sys.platform == "darwin":
+            self.hud.activateWindow()
+            self.qapp.setActiveWindow(self.hud)
 
     def end_session(self) -> None:
         if self.session is None:
