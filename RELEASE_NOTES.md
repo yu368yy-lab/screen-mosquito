@@ -1,3 +1,17 @@
+## v0.5.3 —— 产物终于按平台改名了，Intel Mac 也有了
+
+上一版的下载页三个附件里，只有 Windows 那个能从名字看出是哪个平台，mac 版排在列表第一位，很多人点错下到了跑不起来的文件。这一版把命名和构建都整理了。
+
+### 新增
+
+- 四个平台的产物统一带平台后缀：`ScreenMosquito-windows-x64.exe`、`ScreenMosquito-macos-arm64`、`ScreenMosquito-macos-x64`、`ScreenMosquito-linux-x64`
+- 补上 Intel Mac 的包：GitHub 下线的 `macos-13` 镜像不再可用，改成在 arm64 机器上装 Rosetta、用 x64 的 Python 构建
+- 校验值按平台分开：`SHA256-<平台>.txt`。之前四个平台并行上传同一个 `SHA256.txt`，谁最后跑完就覆盖前面的，拿到的值可能不是自己那个包
+
+### 说明
+
+下载时认准文件名里的平台后缀就行，不用再猜。Intel Mac 那份是在 Apple Silicon 机器上交叉构建的，如果启动异常，用源码运行（`pip3 install -r requirements.txt && python3 main.py`）仍然是最稳的路。
+
 ## v0.5.2 —— 在真 Mac 上把点击和 Esc 修好了
 
 第一次在 macOS 实机跑，发现三个输入全部失效：点蚊子不死、点计分条右上角的 ✕ 不结算、按 Esc 也退不出来。查下来不是某个功能坏了，而是那层"铺满屏幕、鼠标透明"的键盘兜底层在 macOS 上并没有真的让点击穿过——它留在鼠标命中链最上层，把蚊子和计分条的点击全吃了，自己又抢不到键盘焦点，于是键盘也废了。

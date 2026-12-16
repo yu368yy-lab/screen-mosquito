@@ -70,11 +70,18 @@
 
 ## 下载
 
-Windows 10 / 11 免安装版：到 [Releases](../../releases/latest) 下载 `ScreenMosquito.exe`，双击即用，55 MB，不需要装 Python。
+到 [Releases](../../releases/latest) 下载，**看文件名里的平台后缀挑自己那个**：
 
-第一次启动会先解压运行时，黑屏卡 3 秒左右是正常的。之后一切操作都在右下角托盘图标里。
+| 你的电脑 | 下载这个 | 怎么用 |
+| --- | --- | --- |
+| Windows 10 / 11 (x64) | `ScreenMosquito-windows-x64.exe` | 双击即用，55 MB，不用装 Python；第一次启动卡 3 秒解压运行时是正常的 |
+| Mac（M1 / M2 / M3 / M4） | `ScreenMosquito-macos-arm64` | 终端里 `chmod +x ScreenMosquito-macos-arm64` 后运行 |
+| Mac（Intel） | `ScreenMosquito-macos-x64` | 同上 |
+| Linux (x64) | `ScreenMosquito-linux-x64` | 同上；清空桌面要装 `wmctrl` |
 
-macOS（Apple Silicon）：下载 `ScreenMosquito-macos-arm64`，在终端里 `chmod +x` 之后运行。这是没签名的单文件程序，第一次打开会被系统拦一次，到「系统设置 → 隐私与安全性 → 仍要打开」放行即可。想双击就能开，可以在本机自己打一次 `.app`：
+每个包旁边都有对应的 `SHA256-<平台>.txt`，想校验就 `shasum -a 256 -c`（Linux 是 `sha256sum -c`）。
+
+Mac 那两个是没签名的单文件程序，第一次打开会被系统拦一次，到「系统设置 → 隐私与安全性」点「仍要打开」即可。想双击就能开，可以在本机自己打一次 `.app`：
 
 ```bash
 pip3 install -r requirements.txt pyinstaller
@@ -160,9 +167,9 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed \
 - macOS：产物是 `dist/ScreenMosquito` 可执行文件，想让用户双击就能开，还要再包一层 `.app`（`--windowed` 会顺带生成 `dist/ScreenMosquito.app`）
 - Linux：产物是 ELF 可执行文件，记得 `chmod +x`
 
-单文件打完约 57–70 MB，主要体积来自 PySide6。想省体积就在命令里加上 `--exclude-module tkinter --exclude-module numpy --exclude-module PIL`。
+单文件打完约 50–70 MB，主要体积来自 PySide6。想省体积就在命令里加上 `--exclude-module tkinter --exclude-module numpy --exclude-module PIL`。
 
-懒人版：仓库里带了 GitHub Actions（`.github/workflows/build.yml`），推一个 `v*` tag 就自动在 Windows / macOS(arm64 + x64) / Linux 上各打一份，并挂到 Release 里。
+懒人版：仓库里带了 GitHub Actions（`.github/workflows/build.yml`），推一个 `v*` tag 就自动出四份产物——Windows x64、macOS arm64、macOS x64（在 arm64 机器上装 Rosetta 交叉构建，因为 GitHub 的 `macos-13` Intel 镜像已下线）、Linux x64——产物名自带平台后缀，并各附一份按平台命名的校验值。
 
 ## 原理
 
