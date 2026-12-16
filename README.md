@@ -74,7 +74,7 @@
 
 | 你的电脑 | 下载这个 | 怎么用 |
 | --- | --- | --- |
-| Windows 10 / 11 (x64) | `ScreenMosquito-windows-x64.exe` | 双击即用，55 MB，不用装 Python；第一次启动卡 3 秒解压运行时是正常的 |
+| Windows 10 / 11 (x64) | `ScreenMosquito-windows-x64.exe` | 双击即用，约 57 MB，不用装 Python；第一次启动卡 3 秒解压运行时是正常的 |
 | Mac（M1 / M2 / M3 / M4） | `ScreenMosquito-macos-arm64` | 终端里 `chmod +x ScreenMosquito-macos-arm64` 后运行 |
 | Mac（Intel） | `ScreenMosquito-macos-x64` | 同上 |
 | Linux (x64) | `ScreenMosquito-linux-x64` | 同上；清空桌面要装 `wmctrl` |
@@ -96,7 +96,7 @@ python3 -m PyInstaller --noconfirm --clean --onefile --windowed --name ScreenMos
 | **macOS 13+（Apple Silicon / Intel）** | 已实测（v0.5.2 起） | 拍蚊子、计分条 ✕、Esc 都验证过；清空桌面走 AppleScript 的 Hide Others，第一次会请求「自动化」授权，没授权就只是不清桌面，游戏照常 |
 | **Linux（X11）** | 代码已适配，未实机验证 | 清空桌面需要装 `wmctrl`；Wayland 下桌面管理受限，可能只能玩不能清桌面 |
 
-打包产物是各平台自己的：Windows 是 `.exe`，macOS 是 `.app` / 可执行文件，Linux 是 ELF 可执行文件。**PyInstaller 不能跨平台编译**，所以在哪个系统上跑就要在哪里打一次包。仓库里的 `.github/workflows/build.yml` 已经配好，打一个 tag 就自动出四份产物（Win x64、mac arm64、mac x64、Linux x64）。
+打包产物是各平台自己的：Windows 是 `.exe`，macOS 是单文件可执行（`.app` 顺手生成，仓库里不带），Linux 是 ELF 可执行文件。**PyInstaller 不能跨平台编译**，所以在哪个系统上跑就要在哪里打一次包。仓库里的 `.github/workflows/build.yml` 已经配好，打一个 tag 就自动出四份产物（Win x64、mac arm64、mac Intel、Linux x64），四个平台各有自己的校验值文件。
 
 Mac / Linux 上第一次运行可能需要在系统设置里允许：
 - macOS：系统设置 → 隐私与安全性 → 辅助功能 / 自动化，勾上你的终端或 ScreenMosquito
