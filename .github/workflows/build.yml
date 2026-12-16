@@ -21,17 +21,14 @@ jobs:
           - os: windows-latest
             artifact: ScreenMosquito-windows-x64
             icon: --icon app.ico
-          # Apple Silicon：原生构建
-          - os: macos-14
+          # Apple Silicon：macos-latest 现在是 arm64 机器
+          - os: macos-latest
             artifact: ScreenMosquito-macos-arm64
             icon: ""
-          # Intel：macos-13 镜像已被 GitHub 下线，改成在 arm64 机器上装 Rosetta
-          # 跑 x64 的 Python 来构建
-          - os: macos-14
+          # Intel：macos-13 / macos-14 都已下线，GitHub 给公开仓库的 Intel 镜像是这个
+          - os: macos-15-intel
             artifact: ScreenMosquito-macos-x64
             icon: ""
-            arch: x64
-            rosetta: true
           - os: ubuntu-latest
             artifact: ScreenMosquito-linux-x64
             icon: ""
@@ -39,14 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 装 Rosetta（在 arm64 机器上出 Intel 包）
-        if: matrix.rosetta
-        run: softwareupdate --install-rosetta --agree-to-license
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          architecture: ${{ matrix.arch || 'x64' }}
 
       - name: 确认 Python 架构
         shell: bash
