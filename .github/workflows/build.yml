@@ -71,14 +71,28 @@ jobs:
         run: |
           python -m PyInstaller --noconfirm --clean --onefile --windowed \
             --name ${{ matrix.artifact }} ${{ matrix.icon }} main.py
+          # macOS 的 --windowed 会额外生成一个 .app 目录，这里只发单文件，删掉
+          rm -rf dist/*.app
 
       # 每个平台一个校验文件，并行上传时不再互相覆盖
       - name: 生成校验值
         shell: bash
         run: |
           cd dist
-          sha256sum ScreenMosquito-* > SHA256-${{ matrix.artifact }}.txt
-          cat SHA256-${{ matrix.artifact }}.txt
+          # macOS 没有 sha256sum，退回 shasum
+          if command -v sha256sum >/dev/null 2>&1; then
+            HASH="sha256sum"
+          else
+            HASH="shasum -a 256"
+          fi
+          OUT="SHA256-${{ matrix.artifact }}.txt"
+          : > "$OUT"
+          for f in *; do
+            if [ -f "$f" ] && [ "$f" != "$OUT" ]; then
+              $HASH "$f" >> "$OUT"
+            fi
+          done
+          cat "$OUT"
 
       - uses: actions/upload-artifact@v4
         with:
